@@ -1,25 +1,27 @@
 'use client';
-import { useSession } from 'next-auth/react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
 import Nav from './Nav';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { data: session, status } = useSession();
   const router = useRouter();
+  const [token, setToken] = useState<string | null>(null);
 
   useEffect(() => {
-    if (status === 'loading') return;
-    if (!session) router.push('/api/auth/signin?callbackUrl=/admin');
-  }, [session, status, router]);
+    const t = localStorage.getItem('token');
+    if (!t) {
+      router.push('/auth');
+      return;
+    }
+    setToken(t);
+  }, [router]);
 
-  if (status === 'loading') return <p className="p-8">Cargando...</p>;
-  if (!session) return null;
+  if (!token) return <p className="p-8 text-center">Verificando acceso...</p>;
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex">
       <Nav />
-      <main className="flex-1 p-6">{children}</main>
+      <main className="flex-1 p-4 md:p-8 max-w-6xl mx-auto w-full">{children}</main>
     </div>
   );
 }

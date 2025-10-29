@@ -1,5 +1,6 @@
 import './globals.css';
 import AuthProvider from './providers';
+import Footer from './Footer';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -18,8 +19,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es">
-      <body>
+      <body className="flex flex-col min-h-screen">
         <AuthProvider>{children}</AuthProvider>
+        <Footer />
       </body>
     </html>
   );

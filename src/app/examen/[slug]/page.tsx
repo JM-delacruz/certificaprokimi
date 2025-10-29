@@ -4,6 +4,8 @@ import { useRouter, useParams } from 'next/navigation';
 import { Card } from '@/components/Card';
 import { Button } from '@/components/Button';
 import toast from 'react-hot-toast';
+import { motion } from 'framer-motion';
+import { ClockIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 
 type Question = { text: string; options: string[]; correctIndex: number };
 
@@ -13,7 +15,7 @@ export default function ExamPage() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<number[]>([]);
   const [current, setCurrent] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(60 * 5); // 5 min
+  const [timeLeft, setTimeLeft] = useState(60 * 5);
 
   useEffect(() => {
     fetch(`/api/courses/${slug}/questions`)
@@ -31,7 +33,7 @@ export default function ExamPage() {
     return () => clearTimeout(t);
   }, [timeLeft]);
 
-  if (questions.length === 0) return <p className="p-8">Cargando...</p>;
+  if (questions.length === 0) return <p className="p-8 text-center">Cargando...</p>;
 
   const score = () => {
     let ok = 0;
@@ -59,29 +61,52 @@ export default function ExamPage() {
 
   return (
     <div className="min-h-screen gradient-bg p-4">
-      <div className="max-w-2xl mx-auto space-y-6">
+      <div className="max-w-3xl mx-auto space-y-6">
         <Card>
-          <div className="flex justify-between items-center mb-4">
-            <span className="text-sm text-gray-500">Pregunta {current + 1} / {questions.length}</span>
-            <span className="text-sm font-semibold text-indigo-600">{Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}</span>
+          <div className="flex flex-col sm:flex-row justify-between items-center mb-4 gap-4">
+            <div className="flex items-center gap-2">
+              <ClockIcon className="w-5 h-5 text-indigo-600" />
+              <span className="text-lg font-semibold text-indigo-600">
+                {Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <CheckCircleIcon className="w-5 h-5 text-green-600" />
+              <span className="text-sm text-gray-600">Pregunta {current + 1} / {questions.length}</span>
+            </div>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-2 mb-4">
-            <div className="bg-indigo-600 h-2 rounded-full" style={{ width: `${((current + 1) / questions.length) * 100}%` }} />
+          <div className="w-full bg-gray-200 rounded-full h-3 mb-6">
+            <motion.div
+              className="bg-indigo-600 h-3 rounded-full"
+              initial={{ width: 0 }}
+              animate={{ width: `${((current + 1) / questions.length) * 100}%` }}
+              transition={{ duration: 0.3 }}
+            />
           </div>
-          <h2 className="text-xl font-semibold mb-4">{q.text}</h2>
-          <div className="space-y-3">
+          <motion.h2
+            className="text-xl md:text-2xl font-semibold mb-6 text-center"
+            key={current}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            {q.text}
+          </motion.h2>
+          <div className="grid gap-4">
             {q.options.map((opt, idx) => (
-              <button
+              <motion.button
                 key={idx}
                 onClick={() => handleAnswer(idx)}
-                className={`w-full text-left border rounded-xl px-4 py-3 transition ${answers[current] === idx ? 'border-indigo-600 bg-indigo-50' : 'border-gray-300 hover:border-gray-400'}`}
+                className={`w-full text-left border rounded-xl px-4 py-4 transition ${answers[current] === idx ? 'border-indigo-600 bg-indigo-50' : 'border-gray-300 hover:border-gray-400'}`}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
               >
                 {opt}
-              </button>
+              </motion.button>
             ))}
           </div>
           {answers.length === questions.length && (
-            <div className="mt-6 text-right">
+            <div className="mt-6 text-center">
               <Button onClick={finish}>Finalizar examen</Button>
             </div>
           )}
